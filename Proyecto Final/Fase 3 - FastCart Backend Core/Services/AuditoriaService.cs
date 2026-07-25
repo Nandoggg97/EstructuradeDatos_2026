@@ -66,4 +66,21 @@ public class AuditoriaService
 
         cantidad++;
     }
+
+    /// <summary>
+    /// Obtiene los movimientos desde el más antiguo hasta el más reciente.
+    /// </summary>
+    /// <returns>Lista de movimientos registrados.</returns>
+    public List<LogMovimiento> ObtenerMovimientos()
+    {
+        List<LogMovimiento> movimientos = new List<LogMovimiento>();
+
+        NodoAuditoria? actual = cabeza;
+        while (actual != null)
+        {
+            movimientos.Add(actual.Movimiento);
+            actual = actual.Siguiente;
+        }
+        return movimientos;
+    }
 }
