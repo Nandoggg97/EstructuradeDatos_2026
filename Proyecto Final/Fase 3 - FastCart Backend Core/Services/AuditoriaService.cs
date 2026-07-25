@@ -1,0 +1,69 @@
+using FastCartBackendCore.Models;
+
+namespace FastCartBackendCore.Services;
+
+/// <summary>
+/// Administra la bitácora de movimientos mediante una lista doblemente enlazada.
+/// </summary>
+public class AuditoriaService
+{
+    /// <summary>
+    /// Primer nodo de la bitácora.
+    /// </summary>
+    private NodoAuditoria? cabeza;
+
+    /// <summary>
+    /// Último nodo de la bitácora.
+    /// </summary>
+    private NodoAuditoria? cola;
+
+    /// <summary>
+    /// Cantidad de movimientos registrados.
+    /// </summary>
+    private int cantidad;
+
+    /// <summary>
+    /// Inicializa una nueva bitácora de auditoría vacía.
+    /// </summary>
+    public AuditoriaService()
+    {
+        cabeza = null;
+        cola = null;
+        cantidad = 0;
+    }
+
+    /// <summary>
+    /// Registra un nuevo movimiento al final de la bitácora.
+    /// </summary>
+    /// <param name="tipoOperacion">Tipo de operación realizada.</param>
+    /// <param name="skuAfectado">SKU del producto afectado.</param>
+    /// <param name="descripcion">Descripción del movimiento.</param>
+    public void RegistrarMovimiento(
+        string tipoOperacion,
+        int skuAfectado,
+        string descripcion)
+    {
+        LogMovimiento movimiento = new LogMovimiento(
+            DateTime.UtcNow,
+            tipoOperacion,
+            skuAfectado,
+            descripcion
+        );
+
+        NodoAuditoria nuevoNodo = new NodoAuditoria(movimiento);
+
+        if (cabeza == null)
+        {
+            cabeza = nuevoNodo;
+            cola = nuevoNodo;
+        }
+        else
+        {
+            nuevoNodo.Anterior = cola;
+            cola!.Siguiente = nuevoNodo;
+            cola = nuevoNodo;
+        }
+
+        cantidad++;
+    }
+}
