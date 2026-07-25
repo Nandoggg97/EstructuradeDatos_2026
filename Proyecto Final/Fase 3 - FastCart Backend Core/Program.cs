@@ -13,7 +13,7 @@ class Program
         GenerarCatalogo(inventario, cantidadProductos);
 
         Console.WriteLine("==========================================");
-        Console.WriteLine(" FASTCART BACKEND CORE - FASE 2");
+        Console.WriteLine(" FASTCART BACKEND CORE - FASE 3");
         Console.WriteLine("==========================================");
         Console.WriteLine($"Total de productos: {inventario.Contar()}");
 
@@ -74,6 +74,12 @@ class Program
         Console.WriteLine("LISTA DESPUÉS DE ELIMINAR");
         Console.WriteLine("-------------------------");
         inventario.MostrarLista();
+
+        Console.WriteLine("\n=== HISTORIAL DE AUDITORÍA ===");
+        auditoria.MostrarHistorial();
+
+        Console.WriteLine("\n=== HISTORIAL DE AUDITORÍA (INVERSO) ===");
+        auditoria.MostrarHistorialInverso();
 
     }
 
@@ -151,6 +157,7 @@ class Program
                 $"${producto.Precio,8:F2} | " +
                 $"Stock: {producto.Stock,3} | " +
                 $"{producto.DatosProveedor.NombreCorporativo}");
-        }
+        }   
+
     }
 }

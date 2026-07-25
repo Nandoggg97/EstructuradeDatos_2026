@@ -83,4 +83,43 @@ public class AuditoriaService
         }
         return movimientos;
     }
+
+    /// <summary>
+    /// Muestra el historial de movimientos en orden cronológico.
+    /// </summary>
+    public void MostrarHistorial()
+    {
+        List<LogMovimiento> movimientos = ObtenerMovimientos();
+
+        foreach (LogMovimiento movimiento in movimientos)
+        {
+            Console.WriteLine(
+                $"{movimiento.Timestamp:u} | " +
+                $"{movimiento.TipoOperacion} | " +
+                $"SKU: {movimiento.SKUAfectado} | " +
+                $"{movimiento.Descripcion}"
+            );
+        }
+    }
+
+    /// <summary>
+    /// Muestra el historial de movimientos desde el más reciente
+    /// hasta el más antiguo.
+    /// </summary>
+    public void MostrarHistorialInverso()
+    {
+        NodoAuditoria? actual = cola;
+
+        while (actual != null)
+        {
+            Console.WriteLine(
+            $"{actual.Movimiento.Timestamp:u} | " +
+            $"{actual.Movimiento.TipoOperacion} | " +
+            $"SKU: {actual.Movimiento.SKUAfectado} | " +
+            $"{actual.Movimiento.Descripcion}"
+            );
+
+            actual = actual.Anterior;
+        }
+    }
 }
