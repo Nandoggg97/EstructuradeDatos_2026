@@ -1,4 +1,4 @@
-# Proyecto Final - Fase 2 - Arquitectura Dinámica del Catálogo Maestro
+# Proyecto Final - Fase 3 - Bitácora de Auditoría
 
 ## Nombre
 
@@ -10,11 +10,11 @@ Fernando Carrillo Rodriguez
 
 ## Descripción
 
-Este proyecto corresponde a la segunda fase del proyecto final de la materia Estructura de Datos. En esta etapa, el catálogo maestro de FastCart fue migrado de un arreglo fijo a una lista simplemente enlazada desarrollada manualmente en C#.
+Este proyecto corresponde a la tercera fase del proyecto final de la materia Estructura de Datos. En esta etapa se incorporó un sistema de auditoría para registrar todas las operaciones realizadas sobre el inventario de FastCart.
 
-La nueva estructura permite agregar, buscar, recorrer y eliminar productos de forma dinámica, sin depender de un tamaño fijo definido desde el inicio. Cada producto se almacena dentro de un nodo que contiene la información del producto y una referencia al siguiente elemento de la lista.
+La bitácora fue implementada mediante una lista doblemente enlazada desarrollada manualmente en C#. Cada movimiento almacena el tipo de operación realizada, el SKU afectado, una descripción de la acción y la fecha y hora en que ocurrió.
 
-También se implementó la inserción ordenada por precio ascendente, de manera que el catálogo conserva su organización desde el momento en que se agregan los productos, sin requerir un algoritmo de ordenamiento posterior.
+Además, el sistema registra automáticamente cada inserción y eliminación de productos, permitiendo consultar el historial tanto en orden cronológico como en orden inverso aprovechando los enlaces hacia adelante y hacia atrás de la estructura.
 
 ## Tecnologías utilizadas
 
@@ -26,187 +26,145 @@ También se implementó la inserción ordenada por precio ascendente, de manera 
 
 ## Estructura del proyecto
 
-- `Models/Proveedor.cs`
-  - Representa los datos del proveedor asociado a cada producto.
-- `Models/Producto.cs`
-  - Contiene la información principal de cada producto.
-- `Models/NodoProducto.cs`
-  - Representa cada nodo de la lista enlazada.
-  - Almacena un producto mediante la propiedad `Data`.
-  - Mantiene la referencia al siguiente nodo mediante `Siguiente`.
+- `Models/LogMovimiento.cs`
+  - Representa cada registro almacenado en la bitácora.
+  - Contiene el tipo de operación, SKU, descripción y fecha del movimiento.
+
+- `Models/NodoAuditoria.cs`
+  - Representa cada nodo de la lista doblemente enlazada.
+  - Mantiene referencias al nodo anterior y siguiente.
+
+- `Services/AuditoriaService.cs`
+  - Administra la bitácora de auditoría.
+  - Registra automáticamente los movimientos.
+  - Permite recorrer el historial en ambos sentidos.
+
 - `Services/InventarioLista.cs`
-  - Administra la lista enlazada y sus operaciones principales.
+  - Continúa administrando el inventario.
+  - Notifica automáticamente a la bitácora cada inserción y eliminación realizada.
+
 - `Program.cs`
   - Genera los productos de prueba.
-  - Inserta los productos directamente en la lista.
-  - Ejecuta las pruebas de búsqueda, excepción y eliminación.
+  - Ejecuta inserciones y eliminación.
+  - Muestra el historial cronológico e inverso.
 
 ## Funcionalidades implementadas
 
-- Creación manual de una lista simplemente enlazada.
-- Nodo autoreferenciado mediante la clase `NodoProducto`.
-- Referencia privada `_cabeza` para controlar el inicio de la lista.
-- Inserción de productos al inicio mediante `InsertarInicio`.
-- Inserción ordenada por precio ascendente mediante `InsertarOrdenado`.
-- Recorrido completo de la lista.
-- Visualización de todos los productos almacenados.
-- Búsqueda lineal de productos mediante SKU.
-- Manejo de excepción cuando un SKU no existe.
-- Eliminación de productos mediante SKU.
-- Reenlace correcto de nodos después de una eliminación.
-- Conteo dinámico de los productos almacenados.
-- Generación directa de productos dentro de la lista.
-- Eliminación de la dependencia de un arreglo fijo.
+- Creación manual de una lista doblemente enlazada.
+- Nodo autoreferenciado mediante la clase `NodoAuditoria`.
+- Referencias al nodo anterior y siguiente.
+- Registro automático de inserciones.
+- Registro automático de eliminaciones.
+- Integración mediante inyección de dependencias.
+- Historial cronológico de movimientos.
+- Historial inverso utilizando la referencia `Anterior`.
+- Recorrido completo de la lista doblemente enlazada.
 - Comentarios XML en métodos y propiedades públicas.
 
 ## Valores de prueba
 
-El programa genera dinámicamente 15 productos con las siguientes características:
+Durante la ejecución del programa se generan automáticamente 15 productos con las mismas características utilizadas en la Fase 2.
 
-- SKU únicos desde 1001 hasta 1015.
-- Diferentes nombres de productos.
-- Precios variados.
-- Valores bajos, medios y altos.
-- Productos con precios repetidos.
-- Stock entre 0 y 500 unidades.
-- Proveedores generados de manera automática.
-- Semilla fija `2026` para obtener resultados reproducibles.
+Cada inserción genera un registro de auditoría con:
 
-Los productos se insertan directamente en la lista mediante:
+- Tipo de operación.
+- SKU del producto.
+- Descripción del movimiento.
+- Fecha y hora del registro.
 
-```csharp
-inventario.InsertarOrdenado(producto);
-```
-
-Por lo tanto, el catálogo queda ordenado de menor a mayor precio sin ejecutar un algoritmo adicional de ordenamiento.
+Posteriormente se elimina el producto con SKU `1008`, generando automáticamente un nuevo registro dentro de la bitácora.
 
 ## Pruebas realizadas
 
-### Inserción dinámica
+### Registro automático de inserciones
 
-Se generaron 15 productos durante la ejecución y se insertaron directamente en la lista enlazada.
-
-La estructura crece nodo por nodo:
+Cada producto agregado al inventario genera automáticamente un movimiento de auditoría.
 
 ```text
-Cabeza
-   |
-   v
-Nodo 1 -> Nodo 2 -> Nodo 3 -> ... -> null
+INSERT | SKU: 1001 | Producto "Monitor 1" agregado al inventario.
 ```
 
-### Orden por precio
+### Registro de eliminación
 
-La salida demuestra que los productos quedan ordenados de forma ascendente:
+Al eliminar el SKU `1008`, la operación también queda registrada.
 
 ```text
-1009 | Laptop 9       | $ 795.10
-1004 | Impresora 4    | $1260.26
-1008 | Monitor 8      | $1420.88
+DELETE | SKU: 1008 | Producto "Monitor 8" eliminado del inventario.
+```
+
+### Historial cronológico
+
+El historial muestra primero los movimientos más antiguos y termina con los más recientes.
+
+```text
+INSERT
+INSERT
 ...
-1001 | Monitor 1      | $9177.73
+DELETE
 ```
 
-### Búsqueda de SKU existente
+### Historial inverso
 
-Se realizó una búsqueda del SKU `1008`:
+La lista doblemente enlazada permite recorrer los movimientos desde el último registro hacia el primero.
 
 ```text
-BÚSQUEDA POR SKU
-----------------
-Producto encontrado: Monitor 8 | Precio: $1420.88
+DELETE
+...
+INSERT
 ```
 
-### Búsqueda de SKU inexistente
+## Comparación técnica: lista simple vs. lista doblemente enlazada
 
-Se probó el SKU `9999`, que no se encuentra registrado:
-
-```text
-BÚSQUEDA DE SKU INEXISTENTE
----------------------------
-Error controlado: SKU 9999 no encontrado.
-```
-
-La excepción fue controlada mediante `try` y `catch`, por lo que el programa continuó su ejecución normalmente.
-
-### Eliminación de producto
-
-Se eliminó el producto con SKU `1008`:
-
-```text
-ELIMINAR PRODUCTO
------------------
-Producto eliminado correctamente.
-```
-
-Después de la eliminación, el SKU ya no aparece en la lista y los enlaces entre nodos permanecen correctamente conectados.
-
-## Comparación técnica: arreglo estático vs. lista enlazada
-
-| Característica | Arreglo estático | Lista enlazada |
+| Característica | Lista simplemente enlazada | Lista doblemente enlazada |
 |---|---|---|
-| Tamaño | Fijo | Dinámico |
-| Inserción ordenada | Requiere desplazamientos | Requiere recorrido y reenlace |
-| Acceso por índice | O(1) | O(n) |
-| Búsqueda por SKU | O(n) | O(n) |
-| Eliminación | Desplaza elementos | Reenlaza nodos |
-| Uso de memoria | Puede reservar espacio sin utilizar | Asigna memoria solo a nodos existentes |
-| Liberación de memoria | Se libera al salir de alcance | El Garbage Collector recupera nodos desenlazados |
+| Referencia siguiente | Sí | Sí |
+| Referencia anterior | No | Sí |
+| Recorrido inverso | No | Sí |
+| Inserción | O(1) al inicio | O(1) al inicio |
+| Eliminación | O(n) | O(n) |
+| Memoria por nodo | Menor | Mayor |
+| Flexibilidad de recorrido | Un solo sentido | Ambos sentidos |
 
 ### Uso de memoria
 
-En la Fase 1, el arreglo debía reservar un bloque continuo de memoria para una cantidad determinada de productos. Si se reservaba más espacio del necesario, parte de la memoria podía quedar sin utilizar. Si el arreglo alcanzaba su límite, era necesario crear uno nuevo y copiar los datos.
+La lista doblemente enlazada requiere una referencia adicional por cada nodo para mantener el enlace hacia el nodo anterior. Esto incrementa ligeramente el consumo de memoria respecto a la lista simplemente enlazada, pero permite recorrer la estructura en ambos sentidos sin reconstruir el recorrido.
 
-En la Fase 2, la lista enlazada asigna memoria únicamente cuando se crea un nuevo nodo. Cada producto utiliza espacio para sus datos y para la referencia al siguiente nodo. Esto evita reservar capacidad que todavía no se necesita y permite que el catálogo crezca o disminuya durante la ejecución.
+### Ventajas de la lista doblemente enlazada
 
-Cuando un nodo se elimina y deja de ser alcanzable desde `_cabeza`, el Garbage Collector de .NET puede recuperar automáticamente su memoria.
+- Recorrido en ambos sentidos.
+- Facilita la navegación desde el último elemento.
+- Mantiene un historial cronológico e inverso.
+- Mejora la flexibilidad para futuras operaciones de auditoría.
 
-### Ventajas de la lista enlazada
+### Desventajas de la lista doblemente enlazada
 
-- Crece dinámicamente.
-- No requiere redimensionar un contenedor fijo.
-- Facilita la inserción y eliminación mediante enlaces.
-- Representa mejor un catálogo que cambia constantemente.
-- Permite conservar la Fase 1 sin modificarla.
-
-### Desventajas de la lista enlazada
-
-- No permite acceso directo por índice.
-- Requiere recorrer los nodos para buscar productos.
-- Cada nodo necesita memoria adicional para la referencia `Siguiente`.
-- Una referencia mal actualizada puede romper la continuidad de la lista.
-
-Para FastCart, la lista enlazada resulta conveniente cuando el catálogo cambia con frecuencia y se prioriza la flexibilidad sobre el acceso aleatorio inmediato.
+- Mayor consumo de memoria por nodo.
+- Mayor complejidad al actualizar referencias.
+- Requiere mantener sincronizados los enlaces `Anterior` y `Siguiente`.
 
 ## Resultados obtenidos
 
 ```text
-FASTCART BACKEND CORE - FASE 2
+FASTCART BACKEND CORE - FASE 3
 
 Total de productos: 15
 
-CATÁLOGO EN LISTA ENLAZADA
---------------------------
-Los productos aparecen ordenados de menor a mayor precio.
+=== HISTORIAL DE AUDITORÍA ===
+INSERT ...
+INSERT ...
+DELETE ...
 
-BÚSQUEDA POR SKU
-----------------
-Producto encontrado: Monitor 8 | Precio: $1420.88
-
-BÚSQUEDA DE SKU INEXISTENTE
----------------------------
-Error controlado: SKU 9999 no encontrado.
-
-ELIMINAR PRODUCTO
------------------
-Producto eliminado correctamente.
+=== HISTORIAL DE AUDITORÍA (INVERSO) ===
+DELETE ...
+INSERT ...
+INSERT ...
 ```
 
-Durante las pruebas se comprobó que la lista puede crecer dinámicamente, mantener el orden por precio, localizar productos, controlar búsquedas inexistentes y eliminar nodos sin romper la estructura.
+Las pruebas demostraron que todos los movimientos del inventario quedan registrados automáticamente y pueden consultarse tanto en orden cronológico como en orden inverso, validando el funcionamiento de la lista doblemente enlazada.
 
 ## Ejecutar el proyecto
 
-Abrir una terminal dentro de la carpeta de la Fase 2 y ejecutar:
+Abrir una terminal dentro de la carpeta de la Fase 3 y ejecutar:
 
 ```bash
 dotnet run
@@ -214,8 +172,8 @@ dotnet run
 
 ## Conclusión
 
-Esta segunda fase permitió comprender el funcionamiento interno de una lista simplemente enlazada y la manera en que los nodos se relacionan mediante referencias. A diferencia del arreglo utilizado en la Fase 1, la nueva estructura puede crecer y reducirse durante la ejecución sin reservar una capacidad fija desde el inicio.
+Durante esta fase fue posible comprender el funcionamiento de una lista doblemente enlazada y las ventajas que ofrece respecto a una lista simplemente enlazada. La incorporación de referencias tanto al nodo siguiente como al anterior permitió implementar un historial de auditoría que puede consultarse en ambos sentidos sin necesidad de reorganizar los datos.
 
-La implementación de `InsertarOrdenado`, `BuscarPorSKU` y `EliminarPorSKU` permitió trabajar directamente con recorridos, comparaciones y reenlaces entre nodos. También se comprobó la importancia de mantener correctamente la referencia `_cabeza`, ya que representa el punto de acceso principal a toda la lista.
+La integración del servicio de auditoría con el inventario mediante inyección de dependencias permitió registrar automáticamente cada inserción y eliminación realizada sobre los productos, manteniendo separadas las responsabilidades de cada componente. Además, el recorrido inverso demostró la utilidad práctica de esta estructura para consultar información histórica de manera eficiente.
 
-El manejo de excepciones permitió responder de forma segura cuando un SKU no existe, mientras que el Garbage Collector de .NET facilita la recuperación de memoria de los nodos que dejan de ser alcanzables. Esta arquitectura ofrece una base más flexible para futuras fases del proyecto, en las que podrán agregarse operaciones de actualización, filtrado y administración más avanzada del catálogo.
+Esta implementación fortalece la arquitectura del proyecto y establece una base sólida para incorporar en futuras fases nuevas funcionalidades relacionadas con el seguimiento, control y administración del catálogo de productos.
