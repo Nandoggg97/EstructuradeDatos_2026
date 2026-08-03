@@ -1,4 +1,4 @@
-# Proyecto Final - Fase 3 - Bitácora de Auditoría
+# Proyecto Final - Fase 4 - Cola y Pila Dinámicas
 
 ## Nombre
 
@@ -10,11 +10,11 @@ Fernando Carrillo Rodriguez
 
 ## Descripción
 
-Este proyecto corresponde a la tercera fase del proyecto final de la materia Estructura de Datos. En esta etapa se incorporó un sistema de auditoría para registrar todas las operaciones realizadas sobre el inventario de FastCart.
+Este proyecto corresponde a la cuarta fase del proyecto final de la materia Estructura de Datos. En esta etapa se incorporaron dos nuevas estructuras dinámicas desarrolladas manualmente en C#: una cola enlazada para administrar el despacho de pedidos siguiendo el principio FIFO (First In, First Out) y una pila enlazada para gestionar devoluciones utilizando el principio LIFO (Last In, First Out).
 
-La bitácora fue implementada mediante una lista doblemente enlazada desarrollada manualmente en C#. Cada movimiento almacena el tipo de operación realizada, el SKU afectado, una descripción de la acción y la fecha y hora en que ocurrió.
+Ambas estructuras fueron integradas con el catálogo de productos y con la bitácora de auditoría implementados en las fases anteriores. Cada despacho descuenta automáticamente el inventario disponible y registra la operación en la bitácora, mientras que cada devolución reintegra el stock correspondiente y genera un nuevo registro de auditoría.
 
-Además, el sistema registra automáticamente cada inserción y eliminación de productos, permitiendo consultar el historial tanto en orden cronológico como en orden inverso aprovechando los enlaces hacia adelante y hacia atrás de la estructura.
+Además, se desarrolló un menú interactivo que integra todas las funcionalidades implementadas desde la Fase 1 hasta la Fase 4, permitiendo administrar el catálogo, consultar la bitácora y operar el sistema completo desde una única interfaz de consola.
 
 ## Tecnologías utilizadas
 
@@ -26,145 +26,156 @@ Además, el sistema registra automáticamente cada inserción y eliminación de 
 
 ## Estructura del proyecto
 
-- `Models/LogMovimiento.cs`
-  - Representa cada registro almacenado en la bitácora.
-  - Contiene el tipo de operación, SKU, descripción y fecha del movimiento.
+- `Models/Pedido.cs`
+  - Representa la información de cada pedido registrado.
+  - Contiene el identificador, SKU, cantidad solicitada y nombre del cliente.
 
-- `Models/NodoAuditoria.cs`
-  - Representa cada nodo de la lista doblemente enlazada.
-  - Mantiene referencias al nodo anterior y siguiente.
+- `Models/Devolucion.cs`
+  - Representa una devolución registrada por el sistema.
+  - Almacena el identificador, SKU, cantidad devuelta y motivo.
 
-- `Services/AuditoriaService.cs`
-  - Administra la bitácora de auditoría.
-  - Registra automáticamente los movimientos.
-  - Permite recorrer el historial en ambos sentidos.
+- `Models/NodoCola.cs`
+  - Representa cada nodo de la cola dinámica.
+  - Mantiene una referencia al siguiente pedido pendiente.
 
-- `Services/InventarioLista.cs`
-  - Continúa administrando el inventario.
-  - Notifica automáticamente a la bitácora cada inserción y eliminación realizada.
+- `Models/NodoPila.cs`
+  - Representa cada nodo de la pila dinámica.
+  - Mantiene una referencia al siguiente elemento de la pila.
+
+- `Services/ColaDespacho.cs`
+  - Administra la cola dinámica de pedidos.
+  - Permite registrar pedidos, despacharlos y consultar el estado de la cola.
+
+- `Services/PilaDevoluciones.cs`
+  - Administra la pila dinámica de devoluciones.
+  - Permite registrar devoluciones, procesarlas y reintegrar el inventario.
 
 - `Program.cs`
-  - Genera los productos de prueba.
-  - Ejecuta inserciones y eliminación.
-  - Muestra el historial cronológico e inverso.
+  - Integra todas las funcionalidades del proyecto mediante un menú interactivo.
+  - Permite ejecutar las operaciones correspondientes a las cuatro fases del proyecto.
 
 ## Funcionalidades implementadas
 
-- Creación manual de una lista doblemente enlazada.
-- Nodo autoreferenciado mediante la clase `NodoAuditoria`.
-- Referencias al nodo anterior y siguiente.
-- Registro automático de inserciones.
-- Registro automático de eliminaciones.
-- Integración mediante inyección de dependencias.
-- Historial cronológico de movimientos.
-- Historial inverso utilizando la referencia `Anterior`.
-- Recorrido completo de la lista doblemente enlazada.
+- Implementación manual de una cola dinámica mediante nodos enlazados.
+- Implementación manual de una pila dinámica mediante nodos enlazados.
+- Registro de nuevos pedidos.
+- Despacho de pedidos utilizando FIFO.
+- Registro de devoluciones utilizando LIFO.
+- Reintegración automática del inventario.
+- Validación de stock disponible antes del despacho.
+- Registro automático de operaciones exitosas y fallidas en la bitácora.
+- Consulta del estado actual de la cola y la pila.
+- Integración completa mediante un menú interactivo.
 - Comentarios XML en métodos y propiedades públicas.
 
 ## Valores de prueba
 
-Durante la ejecución del programa se generan automáticamente 15 productos con las mismas características utilizadas en la Fase 2.
+Durante la ejecución del programa se generan automáticamente 15 productos con las mismas características utilizadas en las fases anteriores.
 
-Cada inserción genera un registro de auditoría con:
+Posteriormente el usuario puede:
 
-- Tipo de operación.
-- SKU del producto.
-- Descripción del movimiento.
-- Fecha y hora del registro.
-
-Posteriormente se elimina el producto con SKU `1008`, generando automáticamente un nuevo registro dentro de la bitácora.
+- Registrar nuevos pedidos.
+- Despachar pedidos.
+- Registrar devoluciones.
+- Procesar devoluciones.
+- Consultar el estado de la cola.
+- Consultar el estado de la pila.
+- Verificar la actualización automática del inventario.
+- Consultar la bitácora de auditoría.
 
 ## Pruebas realizadas
 
-### Registro automático de inserciones
+### Registro de pedidos
 
-Cada producto agregado al inventario genera automáticamente un movimiento de auditoría.
-
-```text
-INSERT | SKU: 1001 | Producto "Monitor 1" agregado al inventario.
-```
-
-### Registro de eliminación
-
-Al eliminar el SKU `1008`, la operación también queda registrada.
+Cada pedido registrado se agrega automáticamente al final de la cola.
 
 ```text
-DELETE | SKU: 1008 | Producto "Monitor 8" eliminado del inventario.
+[COLA] Pedido #1 (SKU: 1008) encolado.
 ```
 
-### Historial cronológico
+### Despacho de pedidos
 
-El historial muestra primero los movimientos más antiguos y termina con los más recientes.
+El sistema procesa siempre el pedido más antiguo y descuenta automáticamente el stock del inventario.
 
 ```text
-INSERT
-INSERT
-...
-DELETE
+[COLA] Pedido #1 despachado.
+Stock restante: 55
 ```
 
-### Historial inverso
+### Registro de devoluciones
 
-La lista doblemente enlazada permite recorrer los movimientos desde el último registro hacia el primero.
+Cada devolución se almacena en la cima de la pila.
 
 ```text
-DELETE
-...
-INSERT
+[PILA] Devolución #1 registrada.
 ```
 
-## Comparación técnica: lista simple vs. lista doblemente enlazada
+### Procesamiento de devoluciones
 
-| Característica | Lista simplemente enlazada | Lista doblemente enlazada |
+Al procesar la devolución más reciente, el inventario recupera automáticamente las unidades correspondientes.
+
+```text
+[PILA] Devolución procesada.
+Stock actualizado: 57
+```
+
+### Consulta del estado
+
+El sistema muestra la cantidad de pedidos pendientes y devoluciones registradas.
+
+```text
+Pedidos pendientes: 1
+Devoluciones pendientes: 0
+```
+
+## Comparación técnica: cola vs. pila
+
+| Característica | Cola (FIFO) | Pila (LIFO) |
 |---|---|---|
-| Referencia siguiente | Sí | Sí |
-| Referencia anterior | No | Sí |
-| Recorrido inverso | No | Sí |
-| Inserción | O(1) al inicio | O(1) al inicio |
-| Eliminación | O(n) | O(n) |
-| Memoria por nodo | Menor | Mayor |
-| Flexibilidad de recorrido | Un solo sentido | Ambos sentidos |
+| Orden de procesamiento | Primero en entrar | Último en entrar |
+| Inserción | Al final | En la cima |
+| Eliminación | Desde el frente | Desde la cima |
+| Aplicación | Despacho de pedidos | Gestión de devoluciones |
+| Complejidad Push/Enqueue | O(1) | O(1) |
+| Complejidad Pop/Dequeue | O(1) | O(1) |
 
 ### Uso de memoria
 
-La lista doblemente enlazada requiere una referencia adicional por cada nodo para mantener el enlace hacia el nodo anterior. Esto incrementa ligeramente el consumo de memoria respecto a la lista simplemente enlazada, pero permite recorrer la estructura en ambos sentidos sin reconstruir el recorrido.
+Tanto la cola como la pila fueron implementadas mediante listas enlazadas dinámicas, por lo que únicamente reservan memoria para los elementos almacenados en cada momento. Esto evita desperdiciar espacio y permite que ambas estructuras crezcan o disminuyan dinámicamente según las necesidades del sistema.
 
-### Ventajas de la lista doblemente enlazada
+### Ventajas
 
-- Recorrido en ambos sentidos.
-- Facilita la navegación desde el último elemento.
-- Mantiene un historial cronológico e inverso.
-- Mejora la flexibilidad para futuras operaciones de auditoría.
+- Crecimiento dinámico de las estructuras.
+- Operaciones de inserción y eliminación en tiempo constante O(1).
+- Integración automática con el inventario.
+- Registro de auditoría completamente automatizado.
+- Menú unificado para todas las funcionalidades del proyecto.
 
-### Desventajas de la lista doblemente enlazada
+### Desventajas
 
-- Mayor consumo de memoria por nodo.
-- Mayor complejidad al actualizar referencias.
-- Requiere mantener sincronizados los enlaces `Anterior` y `Siguiente`.
+- Mayor complejidad respecto al uso de colecciones nativas.
+- Requiere administrar correctamente las referencias entre nodos.
+- El manejo manual de memoria lógica incrementa la posibilidad de errores durante la implementación.
 
 ## Resultados obtenidos
 
 ```text
-FASTCART BACKEND CORE - FASE 3
+FASTCART BACKEND CORE - FASE 4
 
-Total de productos: 15
-
-=== HISTORIAL DE AUDITORÍA ===
-INSERT ...
-INSERT ...
-DELETE ...
-
-=== HISTORIAL DE AUDITORÍA (INVERSO) ===
-DELETE ...
-INSERT ...
-INSERT ...
+✓ Registro de pedidos
+✓ Despacho FIFO
+✓ Registro de devoluciones
+✓ Procesamiento LIFO
+✓ Actualización automática del inventario
+✓ Registro en bitácora
+✓ Menú interactivo completamente funcional
 ```
 
-Las pruebas demostraron que todos los movimientos del inventario quedan registrados automáticamente y pueden consultarse tanto en orden cronológico como en orden inverso, validando el funcionamiento de la lista doblemente enlazada.
+Las pruebas realizadas demostraron el correcto funcionamiento de las estructuras dinámicas implementadas. La cola procesa los pedidos respetando el orden de llegada, mientras que la pila administra correctamente las devoluciones más recientes. Ambas estructuras permanecen integradas con el inventario y la bitácora, permitiendo mantener actualizado el estado del sistema en todo momento.
 
 ## Ejecutar el proyecto
 
-Abrir una terminal dentro de la carpeta de la Fase 3 y ejecutar:
+Abrir una terminal dentro de la carpeta de la Fase 4 y ejecutar:
 
 ```bash
 dotnet run
@@ -172,8 +183,8 @@ dotnet run
 
 ## Conclusión
 
-Durante esta fase fue posible comprender el funcionamiento de una lista doblemente enlazada y las ventajas que ofrece respecto a una lista simplemente enlazada. La incorporación de referencias tanto al nodo siguiente como al anterior permitió implementar un historial de auditoría que puede consultarse en ambos sentidos sin necesidad de reorganizar los datos.
+Durante esta fase fue posible implementar dos de las estructuras dinámicas más utilizadas en el desarrollo de software: la cola y la pila. Ambas permitieron representar procesos reales dentro de un sistema logístico, como el despacho de pedidos respetando el orden de llegada y el procesamiento de devoluciones comenzando por la más reciente.
 
-La integración del servicio de auditoría con el inventario mediante inyección de dependencias permitió registrar automáticamente cada inserción y eliminación realizada sobre los productos, manteniendo separadas las responsabilidades de cada componente. Además, el recorrido inverso demostró la utilidad práctica de esta estructura para consultar información histórica de manera eficiente.
+La integración con el inventario y la bitácora permitió que cada operación modificara automáticamente el estado del sistema y quedara registrada para su posterior consulta. Además, la incorporación de un menú interactivo consolidó todas las funcionalidades desarrolladas a lo largo del proyecto, dando como resultado una aplicación más completa, organizada y cercana al funcionamiento de un sistema empresarial.
 
-Esta implementación fortalece la arquitectura del proyecto y establece una base sólida para incorporar en futuras fases nuevas funcionalidades relacionadas con el seguimiento, control y administración del catálogo de productos.
+Esta fase representa la integración final de las estructuras de datos estudiadas durante el curso y demuestra cómo pueden combinarse para resolver problemas reales mediante una arquitectura modular, reutilizable y escalable.
