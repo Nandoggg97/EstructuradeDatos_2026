@@ -68,4 +68,97 @@ public class ColaDespacho
         $"Total en cola: {_totalEncolados}"
         );
     }
+
+    /// <summary>
+    /// Extrae y procesa el pedido ubicado al frente de la cola.
+    /// </summary>
+    /// <param name="catalogo">Catálogo dinámico de productos.</param>
+    /// <param name="auditoria">Servicio de auditoría del sistema.</param>
+    /// <returns>
+    /// Pedido procesado o null si no fue posible completar el despacho.
+    /// </returns>
+    public Pedido? DespacharPedido(
+        InventarioLista catalogo,
+        AuditoriaService auditoria)
+    {
+        if (EstaVacia())
+        {
+            Console.WriteLine(
+                "[COLA] ERROR: La cola está vacía. " +
+                "No hay pedidos para despachar."
+            );
+
+            return null;
+        }
+
+        Pedido pedidoDespachado = Frente!.Dato;
+        Frente = Frente.Siguiente;
+
+        if (Frente == null)
+        {
+            Fin = null;
+        }
+
+        _totalEncolados--;
+        Producto producto;
+        try
+        {
+            producto = catalogo.BuscarPorSKU(
+                pedidoDespachado.SKU
+            );
+        }
+        catch (KeyNotFoundException)
+        {
+            auditoria.RegistrarMovimiento(
+                "DESPACHO_FALLIDO",
+                pedidoDespachado.SKU,
+                $"SKU {pedidoDespachado.SKU} no encontrado en el catálogo."
+            );
+
+            Console.WriteLine(
+                $"[ERROR] SKU {pedidoDespachado.SKU} " +
+                "no encontrado en el catálogo."
+            );
+
+            return null;
+        }
+
+        if (producto.Stock < pedidoDespachado.Cantidad)
+        {
+            auditoria.RegistrarMovimiento(
+                "STOCK_INSUFICIENTE",
+                pedidoDespachado.SKU,
+                $"Stock insuficiente para el SKU " +
+                $"{pedidoDespachado.SKU}. " +
+                $"Disponible: {producto.Stock}, " +
+                $"Solicitado: {pedidoDespachado.Cantidad}"
+            );
+
+            Console.WriteLine(
+                $"[ERROR] Stock insuficiente para el SKU " +
+                $"{pedidoDespachado.SKU}."
+            );
+
+            return null;
+        }
+
+        producto.Stock -= pedidoDespachado.Cantidad;
+
+        string mensajeExito =
+            $"Pedido #{pedidoDespachado.IdPedido} despachado. " +
+            $"SKU: {pedidoDespachado.SKU}, " +
+            $"Cantidad: {pedidoDespachado.Cantidad}, " +
+            $"Stock restante: {producto.Stock}, " +
+            $"Cliente: {pedidoDespachado.Cliente}";
+
+        auditoria.RegistrarMovimiento(
+            "DESPACHO_EXITOSO",
+            pedidoDespachado.SKU,
+            mensajeExito
+        );
+
+        Console.WriteLine($"[COLA] {mensajeExito}");
+
+        return pedidoDespachado;
+    }
 }
