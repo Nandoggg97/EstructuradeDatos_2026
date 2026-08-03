@@ -1,0 +1,27 @@
+namespace FastCartBackendCore.Models;
+
+/// <summary>
+/// Representa un nodo de la pila de devoluciones.
+/// </summary>
+public class NodoPila
+{
+    /// <summary>
+    /// Devolución almacenada en el nodo.
+    /// </summary>
+    public Devolucion Dato { get; set; }
+
+    /// <summary>
+    /// Referencia al siguiente nodo de la pila.
+    /// </summary>
+    public NodoPila? Siguiente { get; set; }
+
+    /// <summary>
+    /// Inicializa un nuevo nodo de la pila.
+    /// </summary>
+    /// <param name="devolucion">Devolución que almacenará el nodo.</param>
+    public NodoPila(Devolucion devolucion)
+    {
+        Dato = devolucion;
+        Siguiente = null;
+    }
+}
