@@ -1,10 +1,10 @@
 namespace FastCartBackendCore.Models;
 
-public struct Producto
+public class Producto
 {
     public int SKU;
-    public string Nombre;
+    public string Nombre = string.Empty;
     public double Precio;
     public int Stock;
-    public Proveedor DatosProveedor;
+    public Proveedor DatosProveedor = new Proveedor();
 }
