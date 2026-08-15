@@ -5,6 +5,12 @@ class Program
 {
     static void Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "--benchmark")
+        {
+            BenchmarkService.EjecutarBenchmarkShellSort();
+            return;
+        }
+        
         const int cantidadProductos = 15;
 
         AuditoriaService auditoria = new AuditoriaService();
